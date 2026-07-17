@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ToxiScan - AI-Powered Toxic Comment Detection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "system-ui", "sans-serif"],
+            },
+            animation: {
+              "gradient-shift": "gradientShift 15s ease infinite",
+              "float-elegant": "floatElegant 6s ease-in-out infinite",
+              "glow-pulse": "glowPulse 4s ease-in-out infinite",
+              "slide-up-smooth":
+                "slideUpSmooth 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+              "fade-in-elegant":
+                "fadeInElegant 1s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+              "scale-in-elegant":
+                "scaleInElegant 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+              shimmer: "shimmer 3s linear infinite",
+              reveal: "reveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+              blob: "blob 7s infinite",
+              parallax: "parallax 20s ease-in-out infinite",
+            },
+            keyframes: {
+              gradientShift: {
+                "0%, 100%": {
+                  backgroundPosition: "0% 50%",
+                  backgroundSize: "200% 200%",
+                },
+                "50%": {
+                  backgroundPosition: "100% 50%",
+                  backgroundSize: "200% 200%",
+                },
+              },
+              floatElegant: {
+                "0%, 100%": {
+                  transform: "translateY(0px) rotate(0deg)",
+                  filter: "drop-shadow(0 10px 30px rgba(0,0,0,0.3))",
+                },
+                "50%": {
+                  transform: "translateY(-30px) rotate(2deg)",
+                  filter: "drop-shadow(0 20px 40px rgba(0,0,0,0.4))",
+                },
+              },
+              glowPulse: {
+                "0%, 100%": {
+                  boxShadow:
+                    "0 0 20px rgba(139, 92, 246, 0.5), 0 0 40px rgba(139, 92, 246, 0.3)",
+                },
+                "50%": {
+                  boxShadow:
+                    "0 0 40px rgba(139, 92, 246, 0.8), 0 0 80px rgba(139, 92, 246, 0.5)",
+                },
+              },
+              slideUpSmooth: {
+                "0%": {
+                  transform: "translateY(80px)",
+                  opacity: "0",
+                  filter: "blur(10px)",
+                },
+                "100%": {
+                  transform: "translateY(0)",
+                  opacity: "1",
+                  filter: "blur(0px)",
+                },
+              },
+              fadeInElegant: {
+                "0%": {
+                  opacity: "0",
+                  transform: "scale(0.95)",
+                },
+                "100%": {
+                  opacity: "1",
+                  transform: "scale(1)",
+                },
+              },
+              scaleInElegant: {
+                "0%": {
+                  transform: "scale(0.85) translateY(30px)",
+                  opacity: "0",
+                },
+                "100%": {
+                  transform: "scale(1) translateY(0)",
+                  opacity: "1",
+                },
+              },
+              shimmer: {
+                "0%": { backgroundPosition: "-200% 0" },
+                "100%": { backgroundPosition: "200% 0" },
+              },
+              reveal: {
+                "0%": {
+                  clipPath: "inset(0 100% 0 0)",
+                  opacity: "0",
+                },
+                "100%": {
+                  clipPath: "inset(0 0 0 0)",
+                  opacity: "1",
+                },
+              },
+              blob: {
+                "0%, 100%": {
+                  borderRadius: "60% 40% 30% 70% / 60% 30% 70% 40%",
+                },
+                "50%": { borderRadius: "30% 60% 70% 40% / 50% 60% 30% 60%" },
+              },
+              parallax: {
+                "0%, 100%": { transform: "translateY(0px) translateX(0px)" },
+                "50%": { transform: "translateY(-20px) translateX(10px)" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      * {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* GPU Acceleration & Performance Optimizations */
+      .gpu-accelerated {
+        transform: translateZ(0);
+        backface-visibility: hidden;
+        perspective: 1000px;
+      }
+
+      .will-animate {
+        will-change: transform, opacity;
+      }
+
+      .will-animate-width {
+        will-change: width;
+      }
+
+      /* Optimized glass effect with reduced blur for performance */
+      .glass-effect {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transform: translateZ(0);
+      }
+
+      .luxury-gradient {
+        background: linear-gradient(
+          135deg,
+          #0f0c29 0%,
+          #302b63 50%,
+          #24243e 100%
+        );
+      }
+
+      .shimmer-effect {
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.1),
+          transparent
+        );
+        background-size: 200% 100%;
+      }
+
+      .premium-shadow {
+        box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.3),
+          0 0 0 1px rgba(255, 255, 255, 0.05),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      }
+
+      .text-gradient {
+        background: linear-gradient(
+          135deg,
+          #667eea 0%,
+          #764ba2 50%,
+          #f093fb 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .hover-lift {
+        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+          box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        transform: translateZ(0);
+        will-change: transform, box-shadow;
+      }
+
+      .hover-lift:hover {
+        transform: translateY(-8px) scale(1.02) translateZ(0);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      }
+
+      .cinematic-blur {
+        backdrop-filter: blur(40px) brightness(1.1);
+        -webkit-backdrop-filter: blur(40px) brightness(1.1);
+      }
+
+      @keyframes float-cinematic {
+        0%,
+        100% {
+          transform: translateY(0px) translateX(0px) rotate(0deg);
+        }
+        33% {
+          transform: translateY(-20px) translateX(10px) rotate(1deg);
+        }
+        66% {
+          transform: translateY(-10px) translateX(-10px) rotate(-1deg);
+        }
+      }
+
+      .float-cinematic {
+        animation: float-cinematic 8s ease-in-out infinite;
+        transform: translateZ(0);
+        will-change: transform;
+        backface-visibility: hidden;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen luxury-gradient relative overflow-x-hidden">
+    <!-- Animated Background Blobs -->
+    <div
+      class="fixed inset-0 overflow-hidden pointer-events-none"
+      style="transform: translateZ(0)"
+    >
+      <div
+        class="absolute top-0 -left-40 w-80 h-80 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"
+        style="will-change: border-radius; transform: translateZ(0)"
+      ></div>
+      <div
+        class="absolute top-0 -right-40 w-80 h-80 bg-yellow-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"
+        style="will-change: border-radius; transform: translateZ(0)"
+      ></div>
+      <div
+        class="absolute -bottom-40 left-20 w-80 h-80 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"
+        style="will-change: border-radius; transform: translateZ(0)"
+      ></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container mx-auto px-4 py-12 max-w-7xl relative z-10">
+      <!-- Header -->
+      <header class="mb-16 animate-slide-up-smooth">
+        <div
+          class="flex flex-col md:flex-row items-center justify-center gap-8"
+        >
+          <div class="relative w-32 h-32 float-cinematic">
+            <div
+              class="absolute inset-0 bg-gradient-to-r from-violet-500 to-fuchsia-500 rounded-3xl blur-2xl opacity-40 animate-glow-pulse"
+            ></div>
+            <div
+              class="relative glass-effect rounded-3xl flex items-center justify-center shadow-2xl p-4 premium-shadow"
+            >
+              <img
+                src="{{ url_for('static', filename='logo.png') }}"
+                alt="ToxiScan Logo"
+                class="w-full h-full object-contain rounded-2xl"
+              />
+            </div>
+          </div>
+          <div class="animate-reveal text-center md:text-left">
+            <h1 class="text-7xl md:text-8xl font-black mb-4 tracking-tight">
+              <span class="text-gradient">ToxiScan</span>
+            </h1>
+            <p
+              class="text-2xl md:text-3xl text-gray-200 mb-4 font-light tracking-wide"
+            >
+              BERT-Powered Content Moderation
+            </p>
+            <div
+              class="inline-flex items-center gap-3 glass-effect px-8 py-4 rounded-2xl shadow-xl premium-shadow"
+            >
+              <div class="relative">
+                <div
+                  class="w-3 h-3 bg-emerald-400 rounded-full animate-pulse"
+                ></div>
+                <div
+                  class="absolute inset-0 w-3 h-3 bg-emerald-400 rounded-full animate-ping"
+                ></div>
+              </div>
+              <span class="text-white font-semibold tracking-wide"
+                >BERT Model Active • 6 Categories</span
+              >
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Card -->
+      <div
+        class="glass-effect rounded-[2rem] shadow-2xl p-8 md:p-16 mb-12 animate-scale-in-elegant premium-shadow hover-lift"
+      >
+        <!-- Input Section -->
+        <div class="mb-10">
+          <label
+            for="commentText"
+            class="block text-4xl font-black mb-6 tracking-tight"
+          >
+            <span
+              class="text-gradient bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-400 to-fuchsia-400"
+            >
+              Analyze Comment
+            </span>
+          </label>
+          <div class="relative group">
+            <div
+              class="absolute -inset-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-3xl blur-xl opacity-25 group-hover:opacity-40 transition duration-500"
+            ></div>
+            <textarea
+              id="commentText"
+              placeholder="Enter text for analysis..."
+              class="relative w-full px-8 py-6 text-lg bg-white/5 text-white border-2 border-white/10 rounded-3xl focus:border-purple-400 focus:ring-4 focus:ring-purple-400/20 transition-all duration-500 resize-none outline-none min-h-[180px] backdrop-blur-xl placeholder-gray-400 font-medium"
+            ></textarea>
+            <div
+              id="charCount"
+              class="absolute bottom-6 right-6 text-sm text-gray-400 font-medium"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex flex-col sm:flex-row gap-5 mb-12">
+          <button
+            onclick="analyzeComment()"
+            class="group relative flex-1 bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 text-white px-10 py-6 rounded-2xl font-black text-xl shadow-2xl hover:shadow-purple-500/50 transform hover:scale-105 transition-all duration-500 overflow-hidden tracking-wide"
+          >
+            <div class="absolute inset-0 shimmer-effect animate-shimmer"></div>
+            <span class="relative flex items-center justify-center gap-3">
+              <svg
+                class="w-8 h-8 group-hover:rotate-90 transition-transform duration-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2.5"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                ></path>
+              </svg>
+              <span class="uppercase">Analyze Content</span>
+            </span>
+          </button>
+          <button
+            onclick="clearAll()"
+            class="sm:w-auto glass-effect text-white px-10 py-5 rounded-2xl font-bold text-lg shadow-xl hover:bg-white/10 transform hover:scale-105 transition-all duration-500 flex items-center justify-center gap-3 premium-shadow"
+          >
+            <svg
+              class="w-7 h-7"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.5"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+              ></path>
+            </svg>
+            Reset
+          </button>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="hidden text-center py-16">
+          <div class="inline-block">
+            <div class="relative w-20 h-20 mx-auto mb-6">
+              <div
+                class="absolute inset-0 border-4 border-purple-200/20 rounded-full"
+              ></div>
+              <div
+                class="absolute inset-0 border-4 border-t-purple-500 border-r-transparent border-b-transparent border-l-transparent rounded-full animate-spin"
+              ></div>
+              <div
+                class="absolute inset-2 border-4 border-b-fuchsia-500 border-t-transparent border-l-transparent border-r-transparent rounded-full animate-spin"
+                style="animation-direction: reverse; animation-duration: 1.5s"
+              ></div>
+            </div>
+            <p class="text-white font-semibold text-xl tracking-wide">
+              Processing Analysis...
+            </p>
+            <p class="text-gray-400 text-sm mt-2">Neural networks at work</p>
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div
+          id="error"
+          class="hidden glass-effect border-l-4 border-red-500 p-8 rounded-2xl mb-8 animate-slide-up-smooth premium-shadow"
+        >
+          <div class="flex items-start">
+            <div class="flex-shrink-0">
+              <svg
+                class="w-8 h-8 text-red-400"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            </div>
+            <p
+              id="errorText"
+              class="ml-4 text-red-200 font-semibold text-lg"
+            ></p>
+          </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="hidden animate-slide-up-smooth">
+          <!-- Status Header -->
+          <div
+            id="statusCard"
+            class="mb-10 p-10 rounded-3xl shadow-2xl premium-shadow"
+          >
+            <div
+              class="flex flex-col md:flex-row items-center justify-between gap-6"
+            >
+              <div class="flex items-center gap-6">
+                <div
+                  id="statusIcon"
+                  class="text-7xl animate-scale-in-elegant"
+                ></div>
+                <div>
+                  <h3
+                    id="statusText"
+                    class="text-4xl font-black mb-2 tracking-tight"
+                  ></h3>
+                  <p
+                    id="statusSubtext"
+                    class="text-lg opacity-80 font-medium"
+                  ></p>
+                </div>
+              </div>
+              <div class="text-center md:text-right">
+                <div
+                  id="scoreLabel"
+                  class="text-xs uppercase tracking-widest mb-2 opacity-60 font-bold"
+                >
+                  Toxicity Score
+                </div>
+                <div
+                  id="maxScore"
+                  class="text-6xl font-black tracking-tighter"
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Score Details -->
+          <div id="scoreDetails" class="space-y-6"></div>
+        </div>
+
+        <!-- Examples Section -->
+        <div class="mt-16 pt-10 border-t border-white/10">
+          <h3
+            class="text-2xl font-bold text-white mb-6 flex items-center gap-3"
+          >
+            <svg
+              class="w-8 h-8 text-purple-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.5"
+                d="M13 10V3L4 14h7v7l9-11h-7z"
+              ></path>
+            </svg>
+            Quick Tests
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <button
+              onclick="setExample('You are absolutely stupid and worthless!')"
+              class="group relative glass-effect p-6 rounded-2xl hover:bg-red-500/10 transition-all duration-500 transform hover:scale-105 premium-shadow text-left"
+            >
+              <div
+                class="text-3xl mb-3 group-hover:scale-110 transition-transform duration-500"
+              >
+                🔴
+              </div>
+              <div class="text-white font-bold text-lg mb-1">Toxic</div>
+              <div class="text-gray-400 text-sm">Harmful content</div>
+            </button>
+            <button
+              onclick="setExample('This is a wonderful article, thank you for sharing!')"
+              class="group relative glass-effect p-6 rounded-2xl hover:bg-green-500/10 transition-all duration-500 transform hover:scale-105 premium-shadow text-left"
+            >
+              <div
+                class="text-3xl mb-3 group-hover:scale-110 transition-transform duration-500"
+              >
+                🟢
+              </div>
+              <div class="text-white font-bold text-lg mb-1">Positive</div>
+              <div class="text-gray-400 text-sm">Friendly message</div>
+            </button>
+            <button
+              onclick="setExample('I disagree with your opinion, but I respect your perspective.')"
+              class="group relative glass-effect p-6 rounded-2xl hover:bg-blue-500/10 transition-all duration-500 transform hover:scale-105 premium-shadow text-left"
+            >
+              <div
+                class="text-3xl mb-3 group-hover:scale-110 transition-transform duration-500"
+              >
+                🔵
+              </div>
+              <div class="text-white font-bold text-lg mb-1">Neutral</div>
+              <div class="text-gray-400 text-sm">Balanced view</div>
+            </button>
+            <button
+              onclick="setExample('Go away, nobody wants you here!')"
+              class="group relative glass-effect p-6 rounded-2xl hover:bg-orange-500/10 transition-all duration-500 transform hover:scale-105 premium-shadow text-left"
+            >
+              <div
+                class="text-3xl mb-3 group-hover:scale-110 transition-transform duration-500"
+              >
+                🟠
+              </div>
+              <div class="text-white font-bold text-lg mb-1">Rude</div>
+              <div class="text-gray-400 text-sm">Hostile tone</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="text-center text-white/60 pb-12 animate-fade-in-elegant">
+        <div class="flex items-center justify-center gap-3 mb-3">
+          <div class="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
+          <p class="text-sm font-medium tracking-wide">
+            Powered by Advanced Machine Learning
+          </p>
+          <div class="w-2 h-2 bg-fuchsia-400 rounded-full animate-pulse"></div>
+        </div>
+        <p class="text-xs text-white/80 relative z-10">
+          Made with ❤️ by
+          <a
+            href="https://www.linkedin.com/in/Tushar-Surti/"
+            target="_blank"
+            class="text-fuchsia-400 hover:text-fuchsia-300 transition-colors duration-300 underline underline-offset-2 font-medium"
+            >Tushar Surti</a
+          >,
+          <a
+            href="https://neel-portfolio-nu.vercel.app/"
+            target="_blank"
+            class="text-violet-400 hover:text-violet-300 transition-colors duration-300 underline underline-offset-2 font-medium"
+            >Neel Shah</a
+          >
+          &
+          <a
+            href="https://www.linkedin.com/"
+            target="_blank"
+            class="text-cyan-400 hover:text-cyan-300 transition-colors duration-300 underline underline-offset-2 font-medium"
+            >Sumant Patil</a
+          >
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      // Character counter with smooth animation
+      const textarea = document.getElementById("commentText");
+      const charCount = document.getElementById("charCount");
+
+      textarea.addEventListener("input", function () {
+        const count = this.value.length;
+        charCount.style.transition = "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)";
+        charCount.textContent = count > 0 ? `${count} characters` : "";
+        if (count > 500) {
+          charCount.classList.add("text-yellow-400");
+        } else {
+          charCount.classList.remove("text-yellow-400");
+        }
+      });
+
+      function setExample(text) {
+        textarea.value = text;
+        textarea.dispatchEvent(new Event("input"));
+        textarea.focus();
+        textarea.style.transform = "scale(1.02)";
+        setTimeout(() => {
+          textarea.style.transform = "scale(1)";
+        }, 200);
+      }
+
+      function clearAll() {
+        textarea.style.transition = "all 0.4s cubic-bezier(0.16, 1, 0.3, 1)";
+        textarea.style.opacity = "0.5";
+        setTimeout(() => {
+          textarea.value = "";
+          document.getElementById("results").classList.add("hidden");
+          document.getElementById("error").classList.add("hidden");
+          charCount.textContent = "";
+          textarea.style.opacity = "1";
+        }, 200);
+      }
+
+      function showError(message) {
+        const errorDiv = document.getElementById("error");
+        const errorText = document.getElementById("errorText");
+        errorText.textContent = message;
+        errorDiv.classList.remove("hidden");
+      }
+
+      async function analyzeComment() {
+        const text = textarea.value.trim();
+
+        if (!text) {
+          showError("Please enter a comment to analyze");
+          return;
+        }
+
+        // Hide previous results and errors
+        document.getElementById("results").classList.add("hidden");
+        document.getElementById("error").classList.add("hidden");
+        document.getElementById("loading").classList.remove("hidden");
+
+        try {
+          const response = await fetch("/predict", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ text: text }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "Failed to analyze comment");
+          }
+
+          displayResults(data.predictions);
+        } catch (error) {
+          showError(error.message);
+        } finally {
+          document.getElementById("loading").classList.add("hidden");
+        }
+      }
+
+      function displayResults(predictions) {
+        const isToxic = predictions.is_toxic;
+        const scores = predictions.scores;
+        const detectedCategories = predictions.detected_categories || [];
+        const highestCategory = predictions.highest_category;
+        const highestScore = predictions.highest_score;
+        const verdict = predictions.verdict;
+
+        // Category descriptions
+        const categoryDescriptions = {
+          'toxic': 'General toxicity - rude, disrespectful, or unreasonable',
+          'severe_toxic': 'Extremely hateful or aggressive content',
+          'obscene': 'Contains vulgar or profane language',
+          'threat': 'Contains threats of violence or harm',
+          'insult': 'Insulting or demeaning to individuals',
+          'identity_hate': 'Attacks based on identity (race, religion, gender, etc.)'
+        };
+
+        // Category display names
+        const categoryLabels = {
+          'toxic': 'Toxic',
+          'severe_toxic': 'Severe Toxic',
+          'obscene': 'Obscene',
+          'threat': 'Threat',
+          'insult': 'Insult',
+          'identity_hate': 'Identity Hate'
+        };
+
+        // Update status card with cinematic styling
+        const statusCard = document.getElementById("statusCard");
+        const statusIcon = document.getElementById("statusIcon");
+        const statusText = document.getElementById("statusText");
+        const statusSubtext = document.getElementById("statusSubtext");
+        const maxScore = document.getElementById("maxScore");
+        const scoreLabel = document.getElementById("scoreLabel");
+
+        const highestPercentage = (highestScore * 100).toFixed(1);
+
+        if (isToxic) {
+          statusCard.className =
+            "mb-10 p-10 rounded-3xl shadow-2xl premium-shadow bg-gradient-to-br from-red-500/20 to-rose-600/20 border-2 border-red-500/30";
+          statusIcon.textContent = "⚠️";
+          statusText.textContent = verdict;
+          statusText.className =
+            "text-4xl font-black mb-2 tracking-tight text-red-400";
+          statusSubtext.textContent =
+            `Detected: ${detectedCategories.map(c => categoryLabels[c] || c).join(', ')}`;
+          statusSubtext.className =
+            "text-lg opacity-80 font-medium text-red-300";
+          scoreLabel.textContent = `Highest: ${categoryLabels[highestCategory] || highestCategory}`;
+          maxScore.textContent = highestPercentage + "%";
+          maxScore.className =
+            "text-6xl font-black tracking-tighter text-red-400";
+        } else {
+          const safetyPercentage = ((1 - highestScore) * 100).toFixed(1);
+          statusCard.className =
+            "mb-10 p-10 rounded-3xl shadow-2xl premium-shadow bg-gradient-to-br from-emerald-500/20 to-green-600/20 border-2 border-emerald-500/30";
+          statusIcon.textContent = "✅";
+          statusText.textContent = verdict;
+          statusText.className =
+            "text-4xl font-black mb-2 tracking-tight text-emerald-400";
+          statusSubtext.textContent =
+            "This content appears respectful and appropriate";
+          statusSubtext.className =
+            "text-lg opacity-80 font-medium text-emerald-300";
+          scoreLabel.textContent = "Safety Score";
+          maxScore.textContent = safetyPercentage + "%";
+          maxScore.className =
+            "text-6xl font-black tracking-tighter text-emerald-400";
+        }
+
+        // Display all 6 category scores with progress bars
+        const scoreDetails = document.getElementById("scoreDetails");
+        scoreDetails.innerHTML = "";
+
+        // Create category scores container
+        const categoriesDiv = document.createElement("div");
+        categoriesDiv.className = "glass-effect p-8 rounded-3xl premium-shadow";
+        
+        let categoriesHTML = `
+          <h4 class="text-xl font-bold text-white mb-6 flex items-center gap-3">
+            <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+            </svg>
+            Category Breakdown
+          </h4>
+          <div class="space-y-5">
+        `;
+
+        // Sort categories by score (highest first)
+        const sortedCategories = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+
+        sortedCategories.forEach(([category, score], index) => {
+          const percentage = (score * 100).toFixed(1);
+          const isDetected = detectedCategories.includes(category);
+          const isHighest = category === highestCategory;
+          
+          // Color coding: Red (>0.6), Yellow (0.4-0.6), Green (<0.4)
+          let barGradient, glowColor, textColor, bgOpacity;
+          if (score > 0.6) {
+            barGradient = "from-red-500 to-rose-600";
+            glowColor = "rgba(239, 68, 68, 0.5)";
+            textColor = "text-red-400";
+            bgOpacity = "bg-red-500/10";
+          } else if (score > 0.4) {
+            barGradient = "from-yellow-500 to-orange-500";
+            glowColor = "rgba(245, 158, 11, 0.5)";
+            textColor = "text-yellow-400";
+            bgOpacity = "bg-yellow-500/10";
+          } else {
+            barGradient = "from-emerald-500 to-green-500";
+            glowColor = "rgba(16, 185, 129, 0.5)";
+            textColor = "text-emerald-400";
+            bgOpacity = "bg-emerald-500/10";
+          }
+
+          const highlightClass = isHighest ? "ring-2 ring-purple-500/50" : "";
+          const highestBadge = isHighest ? `<span class="ml-2 px-2 py-0.5 bg-purple-500/30 text-purple-300 text-xs rounded-full font-semibold">HIGHEST</span>` : "";
+          const detectedBadge = isDetected ? `<span class="ml-2 px-2 py-0.5 bg-red-500/30 text-red-300 text-xs rounded-full font-semibold">DETECTED</span>` : "";
+
+          categoriesHTML += `
+            <div class="p-4 rounded-xl ${bgOpacity} ${highlightClass} transition-all duration-300">
+              <div class="flex justify-between items-center mb-2">
+                <div class="flex items-center">
+                  <span class="font-bold text-white">${categoryLabels[category] || category}</span>
+                  ${highestBadge}
+                  ${detectedBadge}
+                </div>
+                <span class="font-black text-lg ${textColor}">${percentage}%</span>
+              </div>
+              <div class="relative w-full h-3 bg-white/5 rounded-full overflow-hidden backdrop-blur-xl border border-white/10">
+                <div class="absolute inset-0 bg-gradient-to-r ${barGradient} rounded-full shadow-lg progress-bar-animated" 
+                     style="width: 0%; box-shadow: 0 0 15px ${glowColor}; transition: width 1s cubic-bezier(0.16, 1, 0.3, 1) ${index * 0.1}s;"
+                     data-width="${percentage}%"></div>
+              </div>
+              <p class="text-xs text-gray-400 mt-2">${categoryDescriptions[category] || ''}</p>
+            </div>
+          `;
+        });
+
+        categoriesHTML += `</div>`;
+        categoriesDiv.innerHTML = categoriesHTML;
+        scoreDetails.appendChild(categoriesDiv);
+
+        // Show results with smooth animation
+        const resultsDiv = document.getElementById("results");
+        resultsDiv.classList.remove("hidden");
+
+        // Animate progress bars using requestAnimationFrame
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            document.querySelectorAll('.progress-bar-animated').forEach(bar => {
+              bar.style.width = bar.dataset.width;
+            });
+          });
+        });
+
+        // Smooth scroll to results
+        requestAnimationFrame(() => {
+          resultsDiv.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      }
+
+      // Keyboard shortcuts
+      textarea.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          analyzeComment();
+        }
+      });
+
+      // Optimized parallax with requestAnimationFrame and throttling
+      let ticking = false;
+      document.addEventListener("mousemove", (e) => {
+        if (!ticking) {
+          requestAnimationFrame(() => {
+            const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
+            const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
+
+            document.querySelectorAll(".float-cinematic").forEach((el) => {
+              el.style.transform = `translate3d(${moveX}px, ${moveY}px, 0)`;
+            });
+            ticking = false;
+          });
+          ticking = true;
+        }
+      });
+    </script>
+  </body>
+</html>
